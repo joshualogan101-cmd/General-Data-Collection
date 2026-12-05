@@ -1,9 +1,9 @@
-const CACHE_NAME = 'field-app-v3';
+const CACHE_NAME = 'field-app-v4';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './jszip.min.js'
+
 ];
 
 self.addEventListener('install', (e) => {
