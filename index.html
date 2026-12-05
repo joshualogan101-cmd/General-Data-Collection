@@ -139,32 +139,53 @@
       };
     }
 
-    // 6. Export ZIP (CSV + Images)
-    function exportZIP() {
-      const tx = db.transaction('records', 'readonly');
-      const getAll = tx.objectStore('records').getAll();
-      getAll.onsuccess = async () => {
-        const records = getAll.result;
-        if (!records.length) return alert('No records to export.');
+    // 6. Export ZIP (iOS Share Sheet + Fallback Download)
+function exportZIP() {
+  if (typeof JSZip === 'undefined') {
+    return alert('JSZip library failed to load. Reconnect to internet and refresh once.');
+  }
 
-        const zip = new JSZip();
-        let csv = 'ID,Timestamp,Latitude,Longitude,Notes,PhotoFile\n';
+  const tx = db.transaction('records', 'readonly');
+  const getAll = tx.objectStore('records').getAll();
+  getAll.onsuccess = async () => {
+    const records = getAll.result;
+    if (!records.length) return alert('No records to export.');
 
-        records.forEach((r) => {
-          const filename = r.photo ? `photo_${r.id}.jpg` : '';
-          if (r.photo) zip.file(filename, r.photo);
-          const safeNotes = `"${(r.notes || '').replace(/"/g, '""')}"`;
-          csv += `${r.id},${r.timestamp},${r.lat},${r.lng},${safeNotes},${filename}\n`;
-        });
+    const zip = new JSZip();
+    let csv = 'ID,Timestamp,Latitude,Longitude,Notes,PhotoFile\n';
 
-        zip.file('data.csv', csv);
-        const content = await zip.generateAsync({ type: 'blob' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(content);
-        link.download = `field_export_${Date.now()}.zip`;
-        link.click();
-      };
+    records.forEach((r) => {
+      const filename = r.photo ? `photo_${r.id}.jpg` : '';
+      if (r.photo) zip.file(filename, r.photo);
+      const safeNotes = `"${(r.notes || '').replace(/"/g, '""')}"`;
+      csv += `${r.id},${r.timestamp},${r.lat},${r.lng},${safeNotes},${filename}\n`;
+    });
+
+    zip.file('data.csv', csv);
+    const content = await zip.generateAsync({ type: 'blob' });
+    const fileName = `field_export_${Date.now()}.zip`;
+    const file = new File([content], fileName, { type: 'application/zip' });
+
+    // Use iOS Native Share Sheet if available (works cleanly in Home Screen mode)
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'Field Data Export' });
+        return;
+      } catch (err) {
+        if (err.name === 'AbortError') return; // User cancelled share sheet
+      }
     }
+
+    // Standard browser download fallback
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(content);
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+}
+
   </script>
 </body>
 </html>
