@@ -140,52 +140,62 @@
     }
 
     // 6. Export ZIP (iOS Share Sheet + Fallback Download)
-function exportZIP() {
-  if (typeof JSZip === 'undefined') {
-    return alert('JSZip library failed to load. Reconnect to internet and refresh once.');
-  }
-
+  async function exportZIP() {
   const tx = db.transaction('records', 'readonly');
   const getAll = tx.objectStore('records').getAll();
+
   getAll.onsuccess = async () => {
     const records = getAll.result;
     if (!records.length) return alert('No records to export.');
 
-    const zip = new JSZip();
-    let csv = 'ID,Timestamp,Latitude,Longitude,Notes,PhotoFile\n';
-
-    records.forEach((r) => {
-      const filename = r.photo ? `photo_${r.id}.jpg` : '';
-      if (r.photo) zip.file(filename, r.photo);
-      const safeNotes = `"${(r.notes || '').replace(/"/g, '""')}"`;
-      csv += `${r.id},${r.timestamp},${r.lat},${r.lng},${safeNotes},${filename}\n`;
+    // Convert photo Blobs to Base64 data URLs so everything fits in 1 standalone file
+    const blobToDataURL = (blob) => new Promise((resolve) => {
+      if (!blob) return resolve('');
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result);
+      reader.readAsDataURL(blob);
     });
 
-    zip.file('data.csv', csv);
-    const content = await zip.generateAsync({ type: 'blob' });
-    const fileName = `field_export_${Date.now()}.zip`;
-    const file = new File([content], fileName, { type: 'application/zip' });
+    let rowsHtml = '';
+    for (const r of records) {
+      const imgData = await blobToDataURL(r.photo);
+      const imgTag = imgData ? `<img src="${imgData}" style="max-width:200px;border-radius:6px;" />` : 'No photo';
+      rowsHtml += `
+        <tr>
+          <td>${r.id}</td>
+          <td>${r.timestamp}</td>
+          <td>${r.lat}, ${r.lng}</td>
+          <td>${(r.notes || '').replace(/</g, '&lt;')}</td>
+          <td>${imgTag}</td>
+        </tr>`;
+    }
 
-    // Use iOS Native Share Sheet if available (works cleanly in Home Screen mode)
+    const htmlReport = `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Field Report</title>
+<style>body{font-family:sans-serif;padding:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:8px;text-align:left;vertical-align:top}</style>
+</head><body><h2>Field Data Export (${new Date().toLocaleString()})</h2>
+<table><tr><th>ID</th><th>Timestamp</th><th>GPS</th><th>Notes</th><th>Photo</th></tr>${rowsHtml}</table>
+</body></html>`;
+
+    const fileName = `field_export_${Date.now()}.html`;
+    const file = new File([htmlReport], fileName, { type: 'text/html' });
+
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: 'Field Data Export' });
+        await navigator.share({ files: [file], title: 'Save Field Report' });
         return;
       } catch (err) {
-        if (err.name === 'AbortError') return; // User cancelled share sheet
+        if (err.name === 'AbortError') return;
       }
     }
 
-    // Standard browser download fallback
+    // Fallback download
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(content);
+    link.href = URL.createObjectURL(file);
     link.download = fileName;
-    document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
   };
 }
-
-  </script>
+</script>
 </body>
 </html>
