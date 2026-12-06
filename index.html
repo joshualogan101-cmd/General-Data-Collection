@@ -32,11 +32,11 @@
     <textarea id="LOC_ID" placeholder="Name/Description"></textarea>
 
     <label for="VAC">AC Volts</label>
-    <textarea id="VAC" placeholder="[VAC]" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '');" rows="1" cols="30"></textarea>
+    <textarea id="VAC" placeholder="[VAC]" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9-.]/g, '');" rows="1" cols="30"></textarea>
     <label for="VON">POTENTIAL ON [-mVCSE]</label>
-    <textarea id="VON" placeholder="[-mVCSE]" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '');" rows="1" cols="30"></textarea>
+    <textarea id="VON" placeholder="[-mVCSE]" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9+]/g, '');" rows="1" cols="30"></textarea>
     <label for="VOFF">POTENTIAL OFF [-mVCSE]</label>
-    <textarea id="VOFF" placeholder="[-mVCSE]" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '');" rows="1" cols="30"></textarea>
+    <textarea id="VOFF" placeholder="[-mVCSE]" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9+]/g, '');" rows="1" cols="30"></textarea>
     <label for="notes">Notes / Text Input</label>
     <textarea id="notes" placeholder="Enter field observations..."></textarea>
 
@@ -199,7 +199,7 @@
 <html><head><meta charset="utf-8"><title>Field Report</title>
 <style>body{font-family:sans-serif;padding:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:8px;text-align:left;vertical-align:top}</style>
 </head><body><h2>Field Data Export (${new Date().toLocaleString()})</h2>
-<table><tr><th>ID</th><th>Timestamp</th><th>GPS</th><th>Notes</th><th>Photo</th></tr>${rowsHtml}</table>
+<table><tr><th>ID</th><th>Timestamp</th><th>GPS</th><th>Location_ID</th><th>VAC</th><th>VON</th><th>VOFF</th><th>Notes</th><th>Photo</th></tr>${rowsHtml}</table>
 </body></html>`;
 
     const fileName = `field_export_${Date.now()}.html`;
