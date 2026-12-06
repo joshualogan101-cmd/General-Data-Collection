@@ -118,6 +118,10 @@
 
     // 5. Save Entry to IndexedDB
     async function saveRecord() {
+      const LOC_ID = document.getElementById('LOC_ID').value.trim();
+      const VAC = document.getElementById('VAC').value.trim();
+      const VON = document.getElementById('VON').value.trim();
+      const VOFF = document.getElementById('VOFF').value.trim();
       const notes = document.getElementById('notes').value.trim();
       const photoFile = document.getElementById('photo').files[0];
       const photoBlob = await compressImage(photoFile);
@@ -133,6 +137,10 @@
       const tx = db.transaction('records', 'readwrite');
       tx.objectStore('records').add(record);
       tx.oncomplete = () => {
+        document.getElementById('LOC_ID').value = '';
+        document.getElementById('VAC').value = '';
+        document.getElementById('VON').value = '';
+        document.getElementById('VOFF').value = '';
         document.getElementById('notes').value = '';
         document.getElementById('photo').value = '';
         updateCount();
@@ -174,6 +182,10 @@
           <td>${r.id}</td>
           <td>${r.timestamp}</td>
           <td>${r.lat}, ${r.lng}</td>
+          <td>${(r.LOC_ID || '').replace(/</g, '&lt;')}</td>
+          <td>${(r.VAC || '').replace(/</g, '&lt;')}</td>
+          <td>${(r.VON || '').replace(/</g, '&lt;')}</td>
+          <td>${(r.VOFF || '').replace(/</g, '&lt;')}</td>
           <td>${(r.notes || '').replace(/</g, '&lt;')}</td>
           <td>${imgTag}</td>
         </tr>`;
