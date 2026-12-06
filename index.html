@@ -28,6 +28,15 @@
     <div id="gpsStatus" class="status">GPS: Waiting...</div>
     <button type="button" class="btn-secondary" onclick="getGPS()">Refresh GPS</button>
 
+    <label for="LOC_ID">Notes / Text Input</label>
+    <textarea id="LOC_ID" placeholder="Name/Description"></textarea>
+
+    <label for="VAC">AC Volts</label>
+    <textarea id="VAC" placeholder="[VAC]" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '');" rows="1" cols="30"></textarea>
+    <label for="VON">POTENTIAL ON [-mVCSE]</label>
+    <textarea id="VON" placeholder="[-mVCSE]" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '');" rows="1" cols="30"></textarea>
+    <label for="VOFF">POTENTIAL OFF [-mVCSE]</label>
+    <textarea id="VOFF" placeholder="[-mVCSE]" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '');" rows="1" cols="30"></textarea>
     <label for="notes">Notes / Text Input</label>
     <textarea id="notes" placeholder="Enter field observations..."></textarea>
 
