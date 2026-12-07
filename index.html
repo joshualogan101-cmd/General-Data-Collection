@@ -37,21 +37,15 @@
     <textarea id="VON" placeholder="[-mVCSE]" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '');" rows="1" cols="30"></textarea>
     <label for="VOFF">POTENTIAL OFF [-mVCSE]</label>
     <textarea id="VOFF" placeholder="[-mVCSE]" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '');" rows="1" cols="30"></textarea>
+    
+    <label for="OTHER_ON">OTHER POTENTIAL ON [-mVCSE]</label>
+    <textarea id="OTHER_ON" placeholder="[-mVCSE]" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '');" rows="1" cols="30"></textarea>
+    <label for="OTHER_OFF">OTHER POTENTIAL OFF [-mVCSE]</label>
+    <textarea id="OTHER_OFF" placeholder="[-mVCSE]" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '');" rows="1" cols="30"></textarea>
+
     <label for="notes">Notes / Text Input</label>
     <textarea id="notes" placeholder="Enter field observations..."></textarea>
-
-    <label for="photo">Take or Select Photo</label>
-    <input type="file" id="photo" accept="image/*" multiple />
-
-    <button type="button" class="btn-primary" onclick="saveRecord()">Save Record Offline</button>
-  </div>
-
-  <div class="card">
-    <div id="countStatus" class="status">Saved Records: 0</div>
-    <button type="button" class="btn-secondary" onclick="exportZIP()">Export All as ZIP (CSV + Photos)</button>
-  </div>
-
-  <div class="form-group" style="margin: 15px 0; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+    <div class="form-group" style="margin: 15px 0; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
     <label style="font-weight: bold; display: block; margin-bottom: 5px;">Deficiency Identified?</label>
     <div style="display: flex; gap: 15px; align-items: center;">
         <label style="display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
@@ -62,6 +56,19 @@
         </label>
     </div>
 </div>
+
+    <label for="photo">Take or Select Single Photo</label>
+    <input type="file" id="photo" accept="image/*" multiple />
+
+    <button type="button" class="btn-primary" onclick="saveRecord()">Save Record Offline</button>
+  </div>
+
+  <div class="card">
+    <div id="countStatus" class="status">Saved Records: 0</div>
+    <button type="button" class="btn-secondary" onclick="exportZIP()">Export All as ZIP (CSV + Photos)</button>
+  </div>
+
+  <label>In order to clear memory and data counts you must clear cache in Browser or delete icon on home screen</label>
 
   <script>
     let db;
@@ -134,6 +141,10 @@
       const VAC = document.getElementById('VAC').value.trim();
       const VON = document.getElementById('VON').value.trim();
       const VOFF = document.getElementById('VOFF').value.trim();
+      
+      const OTHER_ON = document.getElementById('OTHER_ON').value.trim();
+      const OTHER_OFF = document.getElementById('OTHER_OFF').value.trim();
+      
       const notes = document.getElementById('notes').value.trim();
       const photoFile = document.getElementById('photo').files[0];
       const photoBlob = await compressImage(photoFile);
@@ -146,6 +157,8 @@
         VAC: VAC,
         VON: VON,
         VOFF: VOFF,
+        OTHER_ON: OTHER_ON,
+        OTHER_OFF: OTHER_OFF,
         notes: notes,
         photo: photoBlob
       };
@@ -157,6 +170,10 @@
         document.getElementById('VAC').value = '';
         document.getElementById('VON').value = '';
         document.getElementById('VOFF').value = '';
+
+        document.getElementById('OTHER_ON').value = '';
+        document.getElementById('OTHER_OFF').value = '';
+        
         document.getElementById('notes').value = '';
         document.getElementById('photo').value = '';
         updateCount();
@@ -211,7 +228,7 @@
 <html><head><meta charset="utf-8"><title>Field Report</title>
 <style>body{font-family:sans-serif;padding:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:8px;text-align:left;vertical-align:top}</style>
 </head><body><h2>Field Data Export (${new Date().toLocaleString()})</h2>
-<table><tr><th>ID</th><th>Timestamp</th><th>GPS</th><th>Location_ID</th><th>VAC</th><th>VON</th><th>VOFF</th><th>Notes</th><th>Photo</th></tr>${rowsHtml}</table>
+<table><tr><th>ID</th><th>Timestamp</th><th>GPS</th><th>Location_ID</th><th>VAC</th><th>VON</th><th>VOFF</th><th>OTHER_ON</th><th>OTHER_OFF</th><th>Notes</th><th>Photo</th></tr>${rowsHtml}</table>
 </body></html>`;
 
     const fileName = `field_export_${Date.now()}.html`;
