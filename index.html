@@ -144,8 +144,7 @@
       
       const OTHER_ON = document.getElementById('OTHER_ON').value.trim();
       const OTHER_OFF = document.getElementById('OTHER_OFF').value.trim();
-      const deficiency_yes = document.getElementById('deficiency_yes').value.trim();
-      const deficiency_no = document.getElementById('deficiency_no').value.trim();
+      const deficiency_yes = document.getElementsByName('deficiency').value.trim();
       
       const notes = document.getElementById('notes').value.trim();
       const photoFile = document.getElementById('photo').files[0];
@@ -161,8 +160,7 @@
         VOFF: VOFF,
         OTHER_ON: OTHER_ON,
         OTHER_OFF: OTHER_OFF,
-        deficiency_yes: deficiency_yes,
-        deficiency_no: deficiency_no,
+        deficiency: deficiency,
         notes: notes,
         photo: photoBlob
       };
@@ -177,6 +175,7 @@
 
         document.getElementById('OTHER_ON').value = '';
         document.getElementById('OTHER_OFF').value = '';
+        document.getElementsByName('deficiency').value = 'No';
         
         document.getElementById('notes').value = '';
         document.getElementById('photo').value = '';
@@ -225,8 +224,7 @@
           <td>${(r.VOFF || '').replace(/</g, '&lt;')}</td>
           <td>${(r.OTHER_ON || '').replace(/</g, '&lt;')}</td>
           <td>${(r.OTHER_OFF || '').replace(/</g, '&lt;')}</td>
-          <td>${(r.deficiency_yes || '').replace(/</g, '&lt;')}</td>
-          <td>${(r.deficiency_no || '').replace(/</g, '&lt;')}</td>
+          <td>${(r.deficiency || '').replace(/</g, '&lt;')}</td>
           <td>${(r.notes || '').replace(/</g, '&lt;')}</td>
           <td>${imgTag}</td>
         </tr>`;
@@ -236,7 +234,7 @@
 <html><head><meta charset="utf-8"><title>Field Report</title>
 <style>body{font-family:sans-serif;padding:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:8px;text-align:left;vertical-align:top}</style>
 </head><body><h2>Field Data Export (${new Date().toLocaleString()})</h2>
-<table><tr><th>ID</th><th>Timestamp</th><th>GPS</th><th>Location_ID</th><th>VAC</th><th>VON</th><th>VOFF</th><th>OTHER_ON</th><th>deficiency_yes</th><th>deficiency_no</th><th>OTHER_OFF</th><th>Notes</th><th>Photo</th></tr>${rowsHtml}</table>
+<table><tr><th>ID</th><th>Timestamp</th><th>GPS</th><th>Location_ID</th><th>VAC</th><th>VON</th><th>VOFF</th><th>OTHER_ON</th><th>OTHER_OFF</th><th>deficiency</th><th>Notes</th><th>Photo</th></tr>${rowsHtml}</table>
 </body></html>`;
 
     const fileName = `field_export_${Date.now()}.html`;
