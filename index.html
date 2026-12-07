@@ -236,7 +236,7 @@
 <html><head><meta charset="utf-8"><title>Field Report</title>
 <style>body{font-family:sans-serif;padding:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:8px;text-align:left;vertical-align:top}</style>
 </head><body><h2>Field Data Export (${new Date().toLocaleString()})</h2>
-<table><tr><th>ID</th><th>Timestamp</th><th>GPS</th><th>Location_ID</th><th>VAC</th><th>VON</th><th>VOFF</th><th>OTHER_ON</th><th>OTHER_OFF</th><th>Notes</th><th>Photo</th></tr>${rowsHtml}</table>
+<table><tr><th>ID</th><th>Timestamp</th><th>GPS</th><th>Location_ID</th><th>VAC</th><th>VON</th><th>VOFF</th><th>OTHER_ON</th><th>deficiency_yes</th><th>deficiency_no</th><th>OTHER_OFF</th><th>Notes</th><th>Photo</th></tr>${rowsHtml}</table>
 </body></html>`;
 
     const fileName = `field_export_${Date.now()}.html`;
