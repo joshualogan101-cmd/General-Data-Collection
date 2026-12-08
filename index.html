@@ -35,19 +35,19 @@
     <textarea id="LOC_ID" placeholder="Name/Description"></textarea>
 
     <label for="VAC">AC Volts [mV]</label>
-    <textarea id="VAC" placeholder="[VAC]" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '');" rows="1" cols="30"></textarea>
+    <textarea id="VAC" placeholder="[mVAC] safe touch < 15000mVAC" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '');" rows="1" cols="30"></textarea>
     <label for="VON">POTENTIAL ON [-mVCSE]</label>
     <textarea id="VON" placeholder="[-mVCSE]" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '');" rows="1" cols="30"></textarea>
     <label for="VOFF">POTENTIAL OFF [-mVCSE]</label>
-    <textarea id="VOFF" placeholder="[-mVCSE]" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '');" rows="1" cols="30"></textarea>
+    <textarea id="VOFF" placeholder="[-mVCSE] protected between [-1200 and -850] mVCSE" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '');" rows="1" cols="30"></textarea>
     
     <label for="OTHER_ON">OTHER POTENTIAL ON [-mVCSE]</label>
     <textarea id="OTHER_ON" placeholder="[-mVCSE]" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '');" rows="1" cols="30"></textarea>
     <label for="OTHER_OFF">OTHER POTENTIAL OFF [-mVCSE]</label>
     <textarea id="OTHER_OFF" placeholder="[-mVCSE]" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '');" rows="1" cols="30"></textarea>
 
-    <label for="notes">Notes / Text Input</label>
-    <textarea id="notes" placeholder="Enter field observations..."></textarea>
+    <label for="notes">Notes / Deficiency Explaination</label>
+    <textarea id="notes" placeholder="Enter field observations... ie, RFIT[%]; 3in 600lb kit replacement"></textarea>
     <div class="form-group" style="margin: 15px 0; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
     <label style="font-weight: bold; display: block; margin-bottom: 5px;">Deficiency Identified?</label>
     <div style="display: flex; gap: 15px; align-items: center;">
@@ -71,7 +71,7 @@
     <button type="button" class="btn-secondary" onclick="exportZIP()">Export All (HTML Table)</button>
   </div>
 
-  <label>In order to clear memory and data counts you must clear cache in Browser or delete icon on home screen</label>
+  <label>In order to clear memory and data counts you must clear cache in Browser or delete icon on home screen. Recommend saving to Local/OneDrive or Email every day</label>
 
   <script>
     let db;
