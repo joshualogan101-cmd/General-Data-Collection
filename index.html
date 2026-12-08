@@ -28,6 +28,9 @@
     <div id="gpsStatus" class="status">GPS: Waiting...</div>
     <button type="button" class="btn-secondary" onclick="getGPS()">Refresh GPS</button>
 
+    <label for="TECH">Technician</label>
+    <textarea id="TECH" placeholder="NAME"></textarea>
+
     <label for="LOC_ID">Location Description</label>
     <textarea id="LOC_ID" placeholder="Name/Description"></textarea>
 
@@ -65,7 +68,7 @@
 
   <div class="card">
     <div id="countStatus" class="status">Saved Records: 0</div>
-    <button type="button" class="btn-secondary" onclick="exportZIP()">Export All as ZIP (CSV + Photos)</button>
+    <button type="button" class="btn-secondary" onclick="exportZIP()">Export All (HTML Table)</button>
   </div>
 
   <label>In order to clear memory and data counts you must clear cache in Browser or delete icon on home screen</label>
@@ -137,6 +140,7 @@
 
     // 5. Save Entry to IndexedDB
     async function saveRecord() {
+      const TECH = document.getElementById('TECH').value.trim();
       const LOC_ID = document.getElementById('LOC_ID').value.trim();
       const VAC = document.getElementById('VAC').value.trim();
       const VON = document.getElementById('VON').value.trim();
@@ -155,6 +159,7 @@
         timestamp: new Date().toISOString(),
         lat: currentCoords ? currentCoords.lat : '',
         lng: currentCoords ? currentCoords.lng : '',
+        TECH: TECH,
         LOC_ID: LOC_ID,
         VAC: VAC,
         VON: VON,
@@ -218,6 +223,7 @@
           <td>${r.id}</td>
           <td>${r.timestamp}</td>
           <td>${r.lat}, ${r.lng}</td>
+          <td>${(r.TECH || '').replace(/</g, '&lt;')}</td>
           <td>${(r.LOC_ID || '').replace(/</g, '&lt;')}</td>
           <td>${(r.VAC || '').replace(/</g, '&lt;')}</td>
           <td>${(r.VON || '').replace(/</g, '&lt;')}</td>
@@ -234,7 +240,7 @@
 <html><head><meta charset="utf-8"><title>Field Report</title>
 <style>body{font-family:sans-serif;padding:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:8px;text-align:left;vertical-align:top}</style>
 </head><body><h2>Field Data Export (${new Date().toLocaleString()})</h2>
-<table><tr><th>ID</th><th>Timestamp</th><th>GPS</th><th>Location_ID</th><th>VAC</th><th>VON</th><th>VOFF</th><th>OTHER_ON</th><th>OTHER_OFF</th><th>deficiency</th><th>Notes</th><th>Photo</th></tr>${rowsHtml}</table>
+<table><tr><th>ID</th><th>Timestamp</th><th>GPS</th><th>Technician</th><th>Location_ID</th><th>VAC</th><th>VON</th><th>VOFF</th><th>OTHER_ON</th><th>OTHER_OFF</th><th>Deficiency(Yes/No)</th><th>Notes</th><th>Photo</th></tr>${rowsHtml}</table>
 </body></html>`;
 
     const fileName = `field_export_${Date.now()}.html`;
