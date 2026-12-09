@@ -18,11 +18,28 @@
     .btn-primary { background: #007aff; color: white; }
     .btn-secondary { background: #e5e5ea; color: #1d1d1f; }
     .status { font-size: 13px; color: #555; margin-bottom: 12px; }
+	/* Styles for the selected/completed location options */
+        option.completed-loc {
+            color: #28a745;
+            font-weight: bold;
+        }
   </style>
 </head>
 <body>
 
   <h2>Field Collector</h2>
+  <!-- TXT FILE IMPORT -->
+    <div class="card">
+        <label for="txtFileInput" style="color: #007bff;">Step 1: Load Location Text File (.txt)</label>
+        <input type="file" id="txtFileInput" accept=".txt" onchange="loadLocationsFromTxt()" style="margin-top: 5px;">
+    </div>
+	<!-- NEW DROPDOWN MENU GENERATED FROM THE TEXT FILE -->
+        <div class="form-group">
+            <label for="locationSelect">Location Description</label>
+            <select id="locationSelect">
+                <option value="">-- Select a Location --</option>
+            </select>
+        </div>
 
   <div class="card">
     <div id="gpsStatus" class="status">GPS: Waiting...</div>
@@ -31,8 +48,8 @@
     <label for="TECH">Technician</label>
     <textarea id="TECH" placeholder="NAME"></textarea>
 
-    <label for="LOC_ID">Location Description</label>
-    <textarea id="LOC_ID" placeholder="Name/Description"></textarea>
+    <label for="LOC_ID">Location Description Updates</label>
+    <textarea id="LOC_ID" placeholder="Name/Description Updates"></textarea>
 
     <label for="VAC">AC Volts [mV]</label>
     <textarea id="VAC" placeholder="[mVAC] safe touch < 15000mVAC" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '');" rows="1" cols="30"></textarea>
@@ -74,6 +91,38 @@
   <label>In order to clear memory and data counts you must clear cache in Browser or delete icon on home screen. Recommend saving to Local/OneDrive or Email every day</label>
 
   <script>
+  let records = [];
+
+        // Function to read the .txt file and turn lines into dropdown options
+        function loadLocationsFromTxt() {
+            const fileInput = document.getElementById('txtFileInput');
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                
+                // Split file by line breaks and remove empty lines
+                const lines = text.split(/\r?\n/).map(line => line.trim()).filter(line => line.length > 0);
+                
+                const selectElement = document.getElementById('locationSelect');
+                
+                // Clear old options except the placeholder
+                selectElement.innerHTML = '<option value="">-- Select a Location --</option>';
+                
+                // Append new options from text file lines
+                lines.forEach(locationName => {
+                    const option = document.createElement('option');
+                    option.value = locationName;
+                    option.textContent = locationName;
+                    selectElement.appendChild(option);
+                });
+
+                alert(`Successfully loaded ${lines.length} locations into the menu!`);
+            };
+            reader.readAsText(file);
+        }
     let db;
     let currentCoords = null;
 
@@ -140,6 +189,13 @@
 
     // 5. Save Entry to IndexedDB
     async function saveRecord() {
+		const selectElement = document.getElementById('locationSelect');
+		const selectedLocation = selectElement.value;
+		
+		if (!selectedLocation) {
+			alert("Please select a location from the dropdown first.");
+			return;
+            }
       const TECH = document.getElementById('TECH').value.trim();
       const LOC_ID = document.getElementById('LOC_ID').value.trim();
       const VAC = document.getElementById('VAC').value.trim();
@@ -160,7 +216,8 @@
         lat: currentCoords ? currentCoords.lat : '',
         lng: currentCoords ? currentCoords.lng : '',
         TECH: TECH,
-        LOC_ID: LOC_ID,
+		selectedLocation: selectedLocation,
+        LOC_ID: selectedLocation,
         VAC: VAC,
         VON: VON,
         VOFF: VOFF,
@@ -170,6 +227,11 @@
         notes: notes,
         photo: photoBlob
       };
+	  
+	  // TARGET & CHANGE COLOR: Find the chosen option and mark it complete
+            const selectedOption = selectElement.options[selectElement.selectedIndex];
+			selectedOption.classList.add('completed-loc');
+            selectedOption.textContent = `✓ ${selectedLocation}`; // Adds a checkmark to the text label
 
       const tx = db.transaction('records', 'readwrite');
       tx.objectStore('records').add(record);
@@ -224,6 +286,7 @@
           <td>${r.timestamp}</td>
           <td>${r.lat}, ${r.lng}</td>
           <td>${(r.TECH || '').replace(/</g, '&lt;')}</td>
+		  <td>${(r.selectedLocation || '').replace(/</g, '&lt;')}</td>
           <td>${(r.LOC_ID || '').replace(/</g, '&lt;')}</td>
           <td>${(r.VAC || '').replace(/</g, '&lt;')}</td>
           <td>${(r.VON || '').replace(/</g, '&lt;')}</td>
@@ -240,7 +303,7 @@
 <html><head><meta charset="utf-8"><title>Field Report</title>
 <style>body{font-family:sans-serif;padding:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:8px;text-align:left;vertical-align:top}</style>
 </head><body><h2>Field Data Export (${new Date().toLocaleString()})</h2>
-<table><tr><th>ID</th><th>Timestamp</th><th>GPS</th><th>Technician</th><th>Location_ID</th><th>VAC</th><th>VON</th><th>VOFF</th><th>OTHER_ON</th><th>OTHER_OFF</th><th>Deficiency(Yes/No)</th><th>Notes</th><th>Photo</th></tr>${rowsHtml}</table>
+<table><tr><th>ID</th><th>Timestamp</th><th>GPS</th><th>Technician</th><th>selectedLocation</th><th>Location_Update</th><th>VAC</th><th>VON</th><th>VOFF</th><th>OTHER_ON</th><th>OTHER_OFF</th><th>Deficiency(Yes/No)</th><th>Notes</th><th>Photo</th></tr>${rowsHtml}</table>
 </body></html>`;
 
     const fileName = `field_export_${Date.now()}.html`;
