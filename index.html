@@ -30,7 +30,7 @@
   <h2>Field Collector</h2>
   <!-- TXT FILE IMPORT -->
     <div class="card">
-        <label for="txtFileInput" style="color: #007bff;">Step 1: Load Location Text File (.txt)</label>
+        <label for="txtFileInput" style="color: #007bff;">Load Entire Dataset [tab-delimited *.txt file]</label>
         <input type="file" id="txtFileInput" accept=".txt" onchange="loadLocationsFromTxt()" style="margin-top: 5px;">
     </div>
 	<!-- NEW DROPDOWN MENU GENERATED FROM THE TEXT FILE -->
@@ -121,6 +121,13 @@
 
                 alert(`Successfully loaded ${lines.length} locations into the menu!`);
             };
+			 // --- ADD THESE LINES TO DISABLE THE INPUT ---
+			fileInput.disabled = true;
+			fileInput.style.opacity = '0.5';         // Visually dims the input box
+			fileInput.style.cursor = 'not-allowed';    // Shows a "no entry" cursor // --- ADD THESE LINES TO DISABLE THE INPUT ---
+			fileInput.disabled = true;
+			fileInput.style.opacity = '0.5';         // Visually dims the input box
+			fileInput.style.cursor = 'not-allowed';    // Shows a "no entry" cursor
             reader.readAsText(file);
         }
     let db;
@@ -217,7 +224,7 @@
         lng: currentCoords ? currentCoords.lng : '',
         TECH: TECH,
 		selectedLocation: selectedLocation,
-        LOC_ID: selectedLocation,
+        LOC_ID: LOC_ID,
         VAC: VAC,
         VON: VON,
         VOFF: VOFF,
