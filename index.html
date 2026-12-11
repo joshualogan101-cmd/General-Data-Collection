@@ -63,8 +63,26 @@
     <label for="OTHER_OFF">OTHER POTENTIAL OFF [-mVCSE]</label>
     <textarea id="OTHER_OFF" placeholder="[-mVCSE]" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '');" rows="1" cols="30"></textarea>
 
-    <label for="notes">Notes / Deficiency Explaination</label>
-    <textarea id="notes" placeholder="Enter field observations... ie, RFIT[%]; 3in 600lb kit replacement"></textarea>
+    <label for="notes">Comments / Deficiency Explaination</label>
+    <textarea id="notes" style="height:220px" placeholder="Coupon ON [mVCSE]:
+Coupon OFF [mVCSE]:
+ZRE-CSE Disconnected [mVCSE]:
+Coupon Current [mADC]:
+Coupon Current [mAAC]:
+Anode OCP [mVCSE]:
+Anode Current [mADC]:
+RFIT [%OK]:
+I-Swain Current [ON/OFF mA]:
+Deficiency Description:">Coupon ON [mVCSE]:
+Coupon OFF [mVCSE]:
+ZRE-CSE Disconnected [mVCSE]:
+Coupon Current [mADC]:
+Coupon Current [mAAC]:
+Anode OCP [mVCSE]:
+Anode Current [mADC]:
+RFIT [%OK]:
+I-Swain Current [ON/OFF mA]:
+Deficiency Description:</textarea>
     <div class="form-group" style="margin: 15px 0; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
     <label style="font-weight: bold; display: block; margin-bottom: 5px;">Deficiency Identified?</label>
     <div style="display: flex; gap: 15px; align-items: center;">
@@ -239,6 +257,8 @@
             const selectedOption = selectElement.options[selectElement.selectedIndex];
 			selectedOption.classList.add('completed-loc');
             selectedOption.textContent = `✓ ${selectedLocation}`; // Adds a checkmark to the text label
+			
+		
 
       const tx = db.transaction('records', 'readwrite');
       tx.objectStore('records').add(record);
@@ -251,7 +271,7 @@
         document.getElementById('OTHER_ON').value = '';
         document.getElementById('OTHER_OFF').value = '';
         
-        document.getElementById('notes').value = '';
+        document.getElementById('notes').value = 'Coupon ON [mVCSE]:\nCoupon OFF [mVCSE]:\nZRE-CSE Disconnected [mVCSE]:\nCoupon Current [mADC]:\nCoupon Current [mAAC]:\nAnode OCP [mVCSE]:\nAnode Current [mADC]:\nRFIT [%OK]:\nI-Swain Current [ON/OFF mA]:\nDeficiency Description:';
         document.getElementById('photo').value = '';
         updateCount();
         alert('Saved locally!');
@@ -324,6 +344,7 @@
         if (err.name === 'AbortError') return;
       }
     }
+	document.getElementById('notes').innerHTML = 'Coupon ON [mVCSE]:<b>Coupon OFF [mVCSE]:<b>ZRE-CSE Disconnected [mVCSE]:<b>Coupon Current [mADC]:<b>Coupon Current [mAAC]:<b>Anode OCP [mVCSE]:<b>Anode Current [mADC]:<b>RFIT [%OK]:<b>I-Swain Current [ON/OFF mA]:<b>Deficiency Description:';
 
     // Fallback download
     const link = document.createElement('a');
