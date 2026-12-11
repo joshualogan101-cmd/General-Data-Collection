@@ -47,9 +47,9 @@
 
     <label for="TECH">Technician</label>
     <textarea id="TECH" placeholder="NAME"></textarea>
-
-    <label for="LOC_ID">Location Description Updates</label>
-    <textarea id="LOC_ID" placeholder="Name/Description Updates"></textarea>
+	
+	<label for="LICENSE">LICENSE-LINE: OPERATIONAL STATUS</label>
+    <textarea id="LICENSE" placeholder="LICENSE-LINE: OPERATION STATUS, Noted Changes"></textarea>
 
     <label for="VAC">AC Volts [mV]</label>
     <textarea id="VAC" placeholder="[mVAC] safe touch < 15000mVAC" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '');" rows="1" cols="30"></textarea>
@@ -204,7 +204,7 @@
 			return;
             }
       const TECH = document.getElementById('TECH').value.trim();
-      const LOC_ID = document.getElementById('LOC_ID').value.trim();
+	  const LIC = document.getElementById('LICENSE').value.trim();
       const VAC = document.getElementById('VAC').value.trim();
       const VON = document.getElementById('VON').value.trim();
       const VOFF = document.getElementById('VOFF').value.trim();
@@ -223,8 +223,8 @@
         lat: currentCoords ? currentCoords.lat : '',
         lng: currentCoords ? currentCoords.lng : '',
         TECH: TECH,
+		LIC:LIC,
 		selectedLocation: selectedLocation,
-        LOC_ID: LOC_ID,
         VAC: VAC,
         VON: VON,
         VOFF: VOFF,
@@ -243,7 +243,7 @@
       const tx = db.transaction('records', 'readwrite');
       tx.objectStore('records').add(record);
       tx.oncomplete = () => {
-        document.getElementById('LOC_ID').value = '';
+		document.getElementById('LICENSE').value = '';
         document.getElementById('VAC').value = '';
         document.getElementById('VON').value = '';
         document.getElementById('VOFF').value = '';
@@ -293,8 +293,8 @@
           <td>${r.timestamp}</td>
           <td>${r.lat}, ${r.lng}</td>
           <td>${(r.TECH || '').replace(/</g, '&lt;')}</td>
+		  <td>${(r.LIC || '').replace(/</g, '&lt;')}</td>
 		  <td>${(r.selectedLocation || '').replace(/</g, '&lt;')}</td>
-          <td>${(r.LOC_ID || '').replace(/</g, '&lt;')}</td>
           <td>${(r.VAC || '').replace(/</g, '&lt;')}</td>
           <td>${(r.VON || '').replace(/</g, '&lt;')}</td>
           <td>${(r.VOFF || '').replace(/</g, '&lt;')}</td>
@@ -310,7 +310,7 @@
 <html><head><meta charset="utf-8"><title>Field Report</title>
 <style>body{font-family:sans-serif;padding:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:8px;text-align:left;vertical-align:top}</style>
 </head><body><h2>Field Data Export (${new Date().toLocaleString()})</h2>
-<table><tr><th>ID</th><th>Timestamp</th><th>GPS</th><th>Technician</th><th>selectedLocation</th><th>Location_Update</th><th>VAC</th><th>VON</th><th>VOFF</th><th>OTHER_ON</th><th>OTHER_OFF</th><th>Deficiency(Yes/No)</th><th>Notes</th><th>Photo</th></tr>${rowsHtml}</table>
+<table><tr><th>ID</th><th>Timestamp_[UTC]</th><th>GPS</th><th>Technician</th><th>LICENSE/STATUS-updates</th><th>selectedLocation</th><th>VAC</th><th>VON</th><th>VOFF</th><th>OTHER_ON</th><th>OTHER_OFF</th><th>Deficiency(Yes/No)</th><th>Notes</th><th>Photo</th></tr>${rowsHtml}</table>
 </body></html>`;
 
     const fileName = `field_export_${Date.now()}.html`;
