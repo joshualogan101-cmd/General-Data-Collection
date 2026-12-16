@@ -104,6 +104,8 @@ Deficiency Description:</textarea>
   <div class="card">
     <div id="countStatus" class="status">Saved Records: 0</div>
     <button type="button" class="btn-secondary" onclick="exportZIP()">Export All (HTML Table)</button>
+      <button type="button" class="btn-secondary" onclick="exportCSV()">Download CSV (No Images)</button>
+      <button type="button" class="btn-danger" onclick="clearAllData()">Clear All Records &amp; Data</button>
   </div>
 
   <label>In order to clear memory and data counts you must clear cache in Browser or delete icon on home screen. Recommend saving to Local/OneDrive or Email every day</label>
@@ -353,6 +355,80 @@ Deficiency Description:</textarea>
     link.click();
   };
 }
-</script>
+
+    // Export all saved records as an Excel-compatible CSV, excluding image data.
+    function exportCSV() {
+      if (!db) return alert('Database is not ready yet.');
+      const tx = db.transaction('records', 'readonly');
+      const request = tx.objectStore('records').getAll();
+      request.onerror = () => alert('Could not read saved records.');
+      request.onsuccess = () => {
+        const saved = request.result;
+        if (!saved.length) return alert('No records to export.');
+        const columns = [
+          ['id', 'ID'], ['timestamp', 'Timestamp_[UTC]'],
+          ['lat', 'Latitude'], ['lng', 'Longitude'],
+          ['TECH', 'Technician'], ['LIC', 'LICENSE/STATUS-updates'],
+          ['selectedLocation', 'selectedLocation'], ['VAC', 'VAC'],
+          ['VON', 'VON'], ['VOFF', 'VOFF'],
+          ['OTHER_ON', 'OTHER_ON'], ['OTHER_OFF', 'OTHER_OFF'],
+          ['deficiency', 'Deficiency(Yes/No)'], ['notes', 'Notes']
+        ];
+        const escapeCSV = value => {
+          let text = String(value == null ? '' : value);
+          // Prevent spreadsheet formula execution when opening untrusted field text.
+          if (/^[\s]*[=+@]/.test(text) || /^[\s]*-[^0-9.]/.test(text)) text = "'" + text;
+          return '"' + text.replace(/"/g, '""') + '"';
+        };
+        const lines = [columns.map(c => escapeCSV(c[1])).join(',')];
+        for (const record of saved) {
+          lines.push(columns.map(c => escapeCSV(record[c[0]])).join(','));
+        }
+        const csv = '\uFEFF' + lines.join('\r\n') + '\r\n';
+        const fileName = `field_export_${Date.now()}.csv`;
+        const blob = new Blob([csv], {type: 'text/csv;charset=utf-8'});
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      };
+    }
+
+
+    // Explicit typed confirmation is required before deleting local field data.
+    function clearAllData() {
+      if (!db) return alert('Database is not ready yet.');
+      const confirmation = prompt('WARNING: This permanently deletes ALL locally saved records, including photos, and resets the loaded locations and form. Export your data first.\n\nType CLEAR to continue:');
+      if (confirmation !== 'CLEAR') {
+        if (confirmation !== null) alert('Nothing was deleted. Type CLEAR exactly to confirm.');
+        return;
+      }
+      const tx = db.transaction('records', 'readwrite');
+      tx.objectStore('records').clear();
+      tx.oncomplete = () => {
+        document.getElementById('countStatus').textContent = 'Saved Records: 0';
+        document.getElementById('locationSelect').innerHTML = '<option value="">-- Select a Location --</option>';
+        const txtInput = document.getElementById('txtFileInput');
+        txtInput.value = '';
+        txtInput.disabled = false;
+        txtInput.style.opacity = '';
+        txtInput.style.cursor = '';
+        for (const id of ['TECH', 'LICENSE', 'VAC', 'VON', 'VOFF', 'OTHER_ON', 'OTHER_OFF', 'notes', 'photo']) {
+          const element = document.getElementById(id);
+          if (element) element.value = '';
+        }
+        document.getElementById('deficiency_no').checked = true;
+        currentCoords = null;
+        document.getElementById('gpsStatus').textContent = 'GPS: Waiting...';
+        alert('All saved records and loaded field data have been cleared.');
+      };
+      tx.onerror = () => alert('Could not clear saved records. No form data was reset.');
+    }
+
+  </script>
 </body>
 </html>
